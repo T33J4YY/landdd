@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landd — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #0e0e0c; --paper: #f5f2eb; --cream: #ede9df; --accent: #1a472a; --gold: #c9963a; --muted: #7a7a6e; --border: rgba(14,14,12,0.12); }
+  body { font-family: 'Outfit', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; display: flex; }
+  .sidebar { width: 240px; background: var(--ink); min-height: 100vh; padding: 2rem 1.5rem; display: flex; flex-direction: column; flex-shrink: 0; position: sticky; top: 0; }
+  .sidebar-logo { font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 700; color: var(--paper); text-decoration: none; margin-bottom: 2.5rem; display: block; }
+  .sidebar-logo span { color: #7ed4a0; }
+  .sidebar-section { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(245,242,235,0.3); margin-bottom: 0.75rem; padding-left: 0.75rem; }
+  .sidebar-nav { list-style: none; margin-bottom: 2rem; }
+  .sidebar-nav li a { display: flex; align-items: center; gap: 10px; padding: 0.625rem 0.75rem; border-radius: 8px; font-size: 0.875rem; color: rgba(245,242,235,0.6); text-decoration: none; transition: all 0.2s; margin-bottom: 2px; }
+  .sidebar-nav li a:hover { background: rgba(255,255,255,0.07); color: var(--paper); }
+  .sidebar-nav li a.active { background: rgba(126,212,160,0.15); color: #7ed4a0; }
+  .sidebar-nav li a svg { flex-shrink: 0; }
+  .sidebar-footer { margin-top: auto; }
+  .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 0.75rem; border-top: 1px solid rgba(255,255,255,0.08); }
+  .sidebar-avatar { width: 32px; height: 32px; border-radius: 50%; background: #1a472a; display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-size: 0.8rem; font-weight: 700; color: #7ed4a0; flex-shrink: 0; }
+  .sidebar-user-name { font-size: 0.825rem; font-weight: 500; color: var(--paper); }
+  .sidebar-user-plan { font-size: 0.7rem; color: rgba(245,242,235,0.4); }
+  .content { flex: 1; padding: 2.5rem 3rem; overflow-y: auto; }
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 2rem; }
+  .greeting { font-family: 'Fraunces', serif; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+  .greeting em { font-style: italic; font-weight: 300; color: var(--accent); }
+  .date { font-size: 0.85rem; color: var(--muted); font-weight: 300; }
+  .btn-new { display: inline-flex; align-items: center; gap: 8px; background: var(--ink); color: var(--paper); padding: 0.75rem 1.5rem; border-radius: 100px; font-size: 0.9rem; font-weight: 500; text-decoration: none; transition: background 0.2s; font-family: 'Outfit', sans-serif; }
+  .btn-new:hover { background: var(--accent); }
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 2rem; }
+  .stat-card { background: var(--cream); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; }
+  .stat-val { font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 700; line-height: 1; margin-bottom: 4px; color: var(--ink); }
+  .stat-val.green { color: var(--accent); }
+  .stat-label { font-size: 0.775rem; color: var(--muted); line-height: 1.4; }
+  .section-title { font-size: 1rem; font-weight: 500; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; }
+  .section-title a { font-size: 0.8rem; font-weight: 400; color: var(--accent); text-decoration: none; }
+  .app-row { display: flex; align-items: center; gap: 14px; padding: 1rem 1.25rem; background: var(--cream); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; transition: border-color 0.2s; cursor: pointer; text-decoration: none; }
+  .app-row:hover { border-color: rgba(26,71,42,0.3); }
+  .app-company { width: 38px; height: 38px; border-radius: 8px; background: var(--ink); display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-size: 0.9rem; font-weight: 700; color: #7ed4a0; flex-shrink: 0; }
+  .app-info { flex: 1; min-width: 0; }
+  .app-role { font-size: 0.9rem; font-weight: 500; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-company-name { font-size: 0.8rem; color: var(--muted); font-weight: 300; }
+  .app-date { font-size: 0.75rem; color: var(--muted); flex-shrink: 0; }
+  .app-status { font-size: 0.72rem; font-weight: 500; padding: 3px 10px; border-radius: 20px; flex-shrink: 0; font-family: 'DM Mono', monospace; letter-spacing: 0.05em; }
+  .s-sent { background: #E6F1FB; color: #0C447C; }
+  .s-interview { background: #EAF3DE; color: #27500A; }
+  .s-offer { background: rgba(201,150,58,0.15); color: #8a6200; }
+  .s-draft { background: var(--cream); color: var(--muted); border: 1px solid var(--border); }
+  .app-score { font-family: 'DM Mono', monospace; font-size: 0.75rem; font-weight: 500; color: var(--accent); flex-shrink: 0; }
+  .tips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tip-card { background: var(--cream); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+  .tip-card-title { font-size: 0.875rem; font-weight: 500; margin-bottom: 0.4rem; }
+  .tip-card-text { font-size: 0.8rem; color: var(--muted); line-height: 1.6; font-weight: 300; }
+  .tip-card-link { font-size: 0.775rem; color: var(--accent); text-decoration: none; margin-top: 0.5rem; display: inline-block; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-logo">Land<span>d</span></a>
+
+  <p class="sidebar-section">Main</p>
+  <ul class="sidebar-nav">
+    <li><a href="dashboard.html" class="active">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>
+      Dashboard
+    </a></li>
+    <li><a href="upload.html">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 11V3M8 3L5 6M8 3L11 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12v1a1 1 0 001 1h10a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      New application
+    </a></li>
+    <li><a href="results.html">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 8h6M5 5.5h3M5 10.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      My CVs
+    </a></li>
+  </ul>
+
+  <p class="sidebar-section">Tools</p>
+  <ul class="sidebar-nav">
+    <li><a href="#">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M2 14c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Interview coach
+    </a></li>
+    <li><a href="#">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 3H3a1 1 0 00-1 1v7a1 1 0 001 1h3l2 2 2-2h3a1 1 0 001-1V4a1 1 0 00-1-1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      LinkedIn optimiser
+    </a></li>
+    <li><a href="#">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2L10 6l4 .5-3 2.8.8 4L8 11.2 4.2 13.3l.8-4L2 6.5 6 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      Visa guidance
+    </a></li>
+  </ul>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">TO</div>
+      <div>
+        <p class="sidebar-user-name">Tochukwu O.</p>
+        <p class="sidebar-user-plan">Full job search plan</p>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="content">
+  <div class="page-header">
+    <div>
+      <h1 class="greeting">Good morning, <em>Tochukwu</em></h1>
+      <p class="date">Monday, 16 March 2026 · Manchester, UK</p>
+    </div>
+    <a href="upload.html" class="btn-new">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      New application
+    </a>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <p class="stat-val green">4</p>
+      <p class="stat-label">Applications sent this week</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-val green">2</p>
+      <p class="stat-label">Interviews booked</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-val">94%</p>
+      <p class="stat-label">Average ATS score</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-val green">3×</p>
+      <p class="stat-label">Callback rate vs before Landd</p>
+    </div>
+  </div>
+
+  <p class="section-title">Recent applications <a href="#">View all →</a></p>
+
+  <a href="results.html" class="app-row">
+    <div class="app-company">FT</div>
+    <div class="app-info">
+      <p class="app-role">Senior Software Developer</p>
+      <p class="app-company-name">Fintech Startup · London</p>
+    </div>
+    <span class="app-status s-interview">Interview booked</span>
+    <p class="app-score">94%</p>
+    <p class="app-date">Today</p>
+  </a>
+
+  <a href="results.html" class="app-row">
+    <div class="app-company" style="background:#1a472a;">IN</div>
+    <div class="app-info">
+      <p class="app-role">Python Developer — Insurtech</p>
+      <p class="app-company-name">Insurtech Co · Manchester</p>
+    </div>
+    <span class="app-status s-sent">Sent</span>
+    <p class="app-score">91%</p>
+    <p class="app-date">2 days ago</p>
+  </a>
+
+  <a href="results.html" class="app-row">
+    <div class="app-company" style="background:#c9963a; color:#3a2000;">ML</div>
+    <div class="app-info">
+      <p class="app-role">ML Engineer</p>
+      <p class="app-company-name">Scale AI · London</p>
+    </div>
+    <span class="app-status s-interview">Interview booked</span>
+    <p class="app-score">96%</p>
+    <p class="app-date">5 days ago</p>
+  </a>
+
+  <a href="results.html" class="app-row">
+    <div class="app-company" style="background:#3d3d3b;">SB</div>
+    <div class="app-info">
+      <p class="app-role">Backend Developer</p>
+      <p class="app-company-name">SaaS Company · Remote</p>
+    </div>
+    <span class="app-status s-draft">Draft</span>
+    <p class="app-score">—</p>
+    <p class="app-date">1 week ago</p>
+  </a>
+
+  <div style="margin-top: 2rem;">
+    <p class="section-title">Tips for your job search</p>
+    <div class="tips-grid">
+      <div class="tip-card">
+        <p class="tip-card-title">Follow up after 5 days</p>
+        <p class="tip-card-text">You applied to the Fintech role 5 days ago. A short, polite follow-up email increases callback rates by ~30% in UK hiring.</p>
+        <a href="#" class="tip-card-link">Write follow-up email →</a>
+      </div>
+      <div class="tip-card">
+        <p class="tip-card-title">Your interview is tomorrow</p>
+        <p class="tip-card-text">ML Engineer interview at Scale AI. Review your 10 predicted questions and practice your pipeline story out loud at least once.</p>
+        <a href="results.html" class="tip-card-link">Review interview prep →</a>
+      </div>
+      <div class="tip-card">
+        <p class="tip-card-title">Update your LinkedIn</p>
+        <p class="tip-card-text">Your LinkedIn headline doesn't match your optimised CV. Consistent profiles get 2× more recruiter messages.</p>
+        <a href="#" class="tip-card-link">Optimise LinkedIn →</a>
+      </div>
+      <div class="tip-card">
+        <p class="tip-card-title">Complete your draft</p>
+        <p class="tip-card-text">You started a SaaS Backend Developer application but didn't finish. Completing it takes under 5 minutes.</p>
+        <a href="upload.html" class="tip-card-link">Continue application →</a>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

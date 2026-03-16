@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landd — Your results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #0e0e0c; --paper: #f5f2eb; --cream: #ede9df; --accent: #1a472a; --gold: #c9963a; --muted: #7a7a6e; --border: rgba(14,14,12,0.12); }
+  body { font-family: 'Outfit', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 3rem; border-bottom: 1px solid var(--border); background: rgba(245,242,235,0.95); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 100; }
+  .nav-logo { font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .nav-logo span { color: var(--accent); }
+  .nav-right { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-link { font-size: 0.85rem; color: var(--muted); text-decoration: none; }
+  .nav-link:hover { color: var(--ink); }
+  .progress-bar { display: flex; align-items: center; justify-content: center; gap: 0; padding: 1.5rem 3rem; border-bottom: 1px solid var(--border); background: var(--cream); }
+  .prog-step { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); }
+  .prog-step.done { color: var(--accent); }
+  .prog-step.active { color: var(--ink); font-weight: 500; }
+  .prog-dot { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 500; flex-shrink: 0; }
+  .prog-step.done .prog-dot { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+  .prog-step.active .prog-dot { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .prog-line { width: 60px; height: 1px; background: var(--border); margin: 0 8px; }
+  .prog-line.done { background: var(--accent); }
+  .success-banner { background: rgba(26,71,42,0.08); border-bottom: 1px solid rgba(26,71,42,0.15); padding: 1rem 3rem; display: flex; align-items: center; gap: 12px; }
+  .success-icon { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .success-text { font-size: 0.9rem; color: var(--accent); font-weight: 500; }
+  .success-sub { font-size: 0.825rem; color: var(--muted); font-weight: 300; }
+  .main { flex: 1; max-width: 1000px; margin: 0 auto; width: 100%; padding: 2.5rem 2rem; }
+  .results-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 2rem; gap: 1rem; flex-wrap: wrap; }
+  .results-title { font-family: 'Fraunces', serif; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+  .results-title em { font-style: italic; font-weight: 300; color: var(--accent); }
+  .results-sub { font-size: 0.875rem; color: var(--muted); font-weight: 300; }
+  .results-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-dl { display: inline-flex; align-items: center; gap: 7px; padding: 0.7rem 1.4rem; border-radius: 100px; font-size: 0.875rem; font-weight: 500; cursor: pointer; border: none; font-family: 'Outfit', sans-serif; transition: all 0.2s; text-decoration: none; }
+  .btn-dl.primary { background: var(--ink); color: var(--paper); }
+  .btn-dl.primary:hover { background: var(--accent); }
+  .btn-dl.secondary { background: var(--cream); color: var(--ink); border: 1px solid var(--border); }
+  .btn-dl.secondary:hover { border-color: var(--ink); }
+  .score-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 2rem; }
+  .score-card { background: var(--cream); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; text-align: center; }
+  .score-val { font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+  .score-val.green { color: var(--accent); }
+  .score-val.gold { color: var(--gold); }
+  .score-label { font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+  .tab { padding: 0.75rem 1.5rem; font-size: 0.875rem; font-weight: 400; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .tab.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 500; }
+  .tab:hover { color: var(--ink); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .result-panel { background: var(--cream); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; position: relative; }
+  .panel-label { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 8px; }
+  .panel-label::after { content: ''; flex: 1; height: 1px; background: rgba(26,71,42,0.2); }
+  .cv-section { margin-bottom: 1.5rem; }
+  .cv-section-title { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem; font-family: 'DM Mono', monospace; }
+  .cv-name { font-family: 'Fraunces', serif; font-size: 1.75rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .cv-tagline { font-size: 0.9rem; color: var(--accent); font-weight: 500; margin-bottom: 0.5rem; }
+  .cv-contact { font-size: 0.8rem; color: var(--muted); font-weight: 300; }
+  .cv-body { font-size: 0.875rem; line-height: 1.75; color: var(--ink); font-weight: 300; }
+  .cv-bullet { display: flex; gap: 8px; margin-bottom: 6px; }
+  .cv-bullet::before { content: '▸'; color: var(--accent); font-size: 0.7rem; margin-top: 3px; flex-shrink: 0; }
+  .cv-job-title { font-weight: 500; font-size: 0.9rem; margin-bottom: 2px; }
+  .cv-job-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+  .highlight-pill { display: inline-block; background: rgba(201,150,58,0.15); color: #8a6200; font-size: 0.7rem; font-weight: 500; padding: 2px 8px; border-radius: 20px; margin: 0 3px 3px 0; font-family: 'DM Mono', monospace; letter-spacing: 0.05em; }
+  .improvement-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-start; }
+  .imp-icon { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; }
+  .imp-text { font-size: 0.85rem; color: var(--ink); line-height: 1.5; font-weight: 300; }
+  .imp-text strong { font-weight: 500; }
+  .cover-body { font-size: 0.9rem; line-height: 1.8; color: var(--ink); font-weight: 300; }
+  .cover-body p { margin-bottom: 1rem; }
+  .cover-body p:last-child { margin-bottom: 0; }
+  .interview-q { background: var(--paper); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 10px; cursor: pointer; }
+  .interview-q:hover { border-color: rgba(26,71,42,0.3); }
+  .iq-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .iq-q { font-size: 0.9rem; font-weight: 500; line-height: 1.4; flex: 1; }
+  .iq-toggle { font-size: 1.2rem; color: var(--muted); flex-shrink: 0; transition: transform 0.2s; }
+  .iq-toggle.open { transform: rotate(45deg); }
+  .iq-a { font-size: 0.85rem; color: var(--muted); line-height: 1.7; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-weight: 300; display: none; }
+  .iq-a.show { display: block; }
+  .new-app-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--paper); padding: 0.875rem 2rem; border-radius: 100px; font-size: 0.95rem; font-weight: 500; text-decoration: none; transition: all 0.2s; margin-top: 2rem; font-family: 'Outfit', sans-serif; border: none; cursor: pointer; }
+  .new-app-btn:hover { background: #2d7a47; }
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">Land<span>d</span></a>
+  <div class="nav-right">
+    <a href="upload.html" class="nav-link">New application</a>
+    <a href="dashboard.html" class="nav-link">Dashboard</a>
+  </div>
+</nav>
+
+<div class="progress-bar">
+  <div class="prog-step done"><div class="prog-dot">✓</div><span>Upload</span></div>
+  <div class="prog-line done"></div>
+  <div class="prog-step done"><div class="prog-dot">✓</div><span>Job details</span></div>
+  <div class="prog-line done"></div>
+  <div class="prog-step active"><div class="prog-dot">3</div><span>Results</span></div>
+</div>
+
+<div class="success-banner">
+  <div class="success-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><polyline points="2.5,7 5.5,10 11.5,4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div>
+    <p class="success-text">Your CV has been rewritten and optimised for UK ATS</p>
+    <p class="success-sub">Applied for: Senior Software Developer · Fintech Company · London</p>
+  </div>
+</div>
+
+<div class="main">
+  <div class="results-header">
+    <div>
+      <h1 class="results-title">Your results are <em>ready</em></h1>
+      <p class="results-sub">3 documents generated · Ready to download</p>
+    </div>
+    <div class="results-actions">
+      <a href="#" class="btn-dl secondary">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 10V2M7 10L4 7M7 10L10 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Download all (ZIP)
+      </a>
+      <a href="upload.html" class="btn-dl primary">
+        New application →
+      </a>
+    </div>
+  </div>
+
+  <div class="score-row">
+    <div class="score-card">
+      <p class="score-val green">94%</p>
+      <p class="score-label">ATS compatibility score</p>
+    </div>
+    <div class="score-card">
+      <p class="score-val green">+12</p>
+      <p class="score-label">Keywords added from job description</p>
+    </div>
+    <div class="score-card">
+      <p class="score-val gold">8/10</p>
+      <p class="score-label">Interview questions predicted</p>
+    </div>
+    <div class="score-card">
+      <p class="score-val green">3×</p>
+      <p class="score-label">Estimated callback improvement</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(0)">Rewritten CV</div>
+    <div class="tab" onclick="switchTab(1)">Cover letter</div>
+    <div class="tab" onclick="switchTab(2)">Interview prep</div>
+    <div class="tab" onclick="switchTab(3)">What changed</div>
+  </div>
+
+  <div class="tab-content active" id="tab0">
+    <div class="result-panel">
+      <p class="panel-label">ATS-optimised CV · UK format · Ready to download</p>
+      <div class="cv-section">
+        <p class="cv-name">Tochukwu Ozurumba</p>
+        <p class="cv-tagline">Software Developer · Fintech | Python · TypeScript · ML-Powered Systems</p>
+        <p class="cv-contact">Manchester, UK · +44 (0) 7367 334498 · tochzurumba@gmail.com · LinkedIn</p>
+      </div>
+      <div class="cv-section">
+        <p class="cv-section-title">Professional profile</p>
+        <p class="cv-body">Python and TypeScript developer with an MSc in Artificial Intelligence (Aston University) and 3+ years delivering ML-powered pipelines and production software in fast-paced environments. Proven track record of shipping features that reduce manual overhead by 40%, cutting experiment cycles by 60%, and achieving >85% test coverage on AI modules. Targeting mid-level Software Developer roles in fintech — where data-driven automation and robust API development create measurable business value. Eligible to work in the UK.</p>
+      </div>
+      <div class="cv-section">
+        <p class="cv-section-title">Key achievements</p>
+        <div class="cv-bullet">Delivered end-to-end ML inference pipeline cutting model evaluation cycle time by ~60% — directly applicable to real-time fintech processing pipelines.</div>
+        <div class="cv-bullet">Eliminated 8+ hours/week of manual data wrangling through automated validation and preprocessing pipelines.</div>
+        <div class="cv-bullet">Engineered PyTest suite achieving >85% code coverage, catching 3 critical regressions before production deployment.</div>
+        <div class="cv-bullet">Reduced inference latency by 35% with <2% accuracy loss through Pareto-optimal model analysis across 54 configurations.</div>
+      </div>
+      <div class="cv-section">
+        <p class="cv-section-title">Experience</p>
+        <p class="cv-job-title">Software Developer & AI/ML Engineer · Takke</p>
+        <p class="cv-job-meta">Jun 2022 – Sep 2025 · Python · TypeScript · TensorFlow · PyTest · SQL</p>
+        <div class="cv-bullet">Architected Python-based ML data pipelines cutting experiment setup from ~2 days to 4 hours.</div>
+        <div class="cv-bullet">Shipped AI-powered product features end-to-end, reducing manual analyst touchpoints by 40%.</div>
+        <div class="cv-bullet">Built PyTest automation suite with >85% AI module coverage; caught 3 critical pre-production regressions.</div>
+        <div class="cv-bullet">Developed NLP evaluation system improving dialogue quality 22% over 4 sprints.</div>
+      </div>
+      <div style="margin-top: 1rem;">
+        <p class="cv-section-title" style="margin-bottom: 8px;">Keywords matched</p>
+        <span class="highlight-pill">Python</span><span class="highlight-pill">TypeScript</span><span class="highlight-pill">REST API</span><span class="highlight-pill">Agile</span><span class="highlight-pill">CI/CD</span><span class="highlight-pill">TDD</span><span class="highlight-pill">Fintech</span><span class="highlight-pill">ML pipelines</span><span class="highlight-pill">SQL</span><span class="highlight-pill">Data automation</span><span class="highlight-pill">Microservices</span><span class="highlight-pill">Git</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 10px; margin-top: 1rem;">
+      <a href="#" class="btn-dl primary"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 10V2M7 10L4 7M7 10L10 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Download CV (Word)</a>
+      <a href="#" class="btn-dl secondary">Download CV (PDF)</a>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab1">
+    <div class="result-panel">
+      <p class="panel-label">Cover letter · Tailored to this role</p>
+      <div class="cover-body">
+        <p>Dear Hiring Manager,</p>
+        <p>I am writing to apply for the Senior Software Developer position at your organisation. With over three years of production experience building ML-powered systems in Python and TypeScript, and an MSc in Artificial Intelligence from Aston University, I am confident I can contribute meaningfully from day one.</p>
+        <p>At Takke, I architected end-to-end ML data pipelines that cut experiment setup time from two days to four hours — the kind of infrastructure improvement that compounds across every team that depends on it. I also shipped AI-powered product features end-to-end, reducing manual analyst touchpoints by 40%, which speaks directly to the automation focus outlined in your job description.</p>
+        <p>What draws me to this role specifically is the intersection of financial data and machine learning. My dissertation work on multi-objective optimisation for edge AI deployment — balancing accuracy, latency, and memory across 54 model configurations — maps directly to the cost-sensitive, real-time processing challenges your team faces.</p>
+        <p>I am eligible to work in the UK and available to start within four weeks. I would welcome the opportunity to discuss how my background aligns with your team's needs.</p>
+        <p>Yours sincerely,<br><strong>Tochukwu Ozurumba</strong></p>
+      </div>
+    </div>
+    <a href="#" class="btn-dl primary" style="margin-top: 1rem; display: inline-flex;"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 10V2M7 10L4 7M7 10L10 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Download cover letter</a>
+  </div>
+
+  <div class="tab-content" id="tab2">
+    <div class="result-panel">
+      <p class="panel-label">10 predicted interview questions with model answers</p>
+      <div id="iq-list"></div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab3">
+    <div class="result-panel">
+      <p class="panel-label">What Landd changed and why</p>
+      <div class="improvement-row">
+        <div class="imp-icon" style="background:#EAF3DE;"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#1a472a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <p class="imp-text"><strong>Added 12 ATS keywords</strong> from the job description that were missing — including "REST API", "CI/CD", "TDD", and "Microservices".</p>
+      </div>
+      <div class="improvement-row">
+        <div class="imp-icon" style="background:#EAF3DE;"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#1a472a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <p class="imp-text"><strong>Replaced 6 responsibility statements</strong> with quantified achievements — e.g. "managed pipelines" became "cut experiment setup from 2 days to 4 hours".</p>
+      </div>
+      <div class="improvement-row">
+        <div class="imp-icon" style="background:#EAF3DE;"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#1a472a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <p class="imp-text"><strong>Reordered experience bullets</strong> to lead with the achievement most relevant to this fintech role — latency reduction and pipeline automation.</p>
+      </div>
+      <div class="improvement-row">
+        <div class="imp-icon" style="background:#EAF3DE;"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#1a472a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <p class="imp-text"><strong>Reformatted to UK ATS standard</strong> — removed tables, graphics, and non-standard fonts that cause ATS parsing failures.</p>
+      </div>
+      <div class="improvement-row">
+        <div class="imp-icon" style="background:#EAF3DE;"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#1a472a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <p class="imp-text"><strong>Added UK right-to-work statement</strong> — "Eligible to work in the UK" — which UK hiring managers expect to see for international candidates.</p>
+      </div>
+    </div>
+  </div>
+
+  <button class="new-app-btn" onclick="window.location.href='upload.html'">
+    Apply to another role →
+  </button>
+</div>
+
+<script>
+  const iqs = [
+    { q: "Tell me about a time you improved a system's performance significantly.", a: "Use your ML pipeline story — cut experiment setup from 2 days to 4 hours. Walk through the problem, what you built (single pipeline, config-driven search, automated validation), and the outcome. Quantify everything." },
+    { q: "How do you approach testing in your projects?", a: "Reference your PyTest suite at Takke — >85% coverage on AI modules, caught 3 critical regressions before production. Explain your philosophy: test at the unit level for ML components, integration tests for pipeline stages." },
+    { q: "Describe your experience working with financial or regulated data.", a: "Reference your Energy Commission work — zero data integrity failures across 4 production releases. Discuss data validation, compliance dashboards, and cross-team QA collaboration. Connect this to fintech requirements." },
+    { q: "How do you balance speed of delivery with code quality?", a: "Use your Agile sprint experience at Takke — consistently delivered ML features within sprint timelines while maintaining >85% test coverage. Talk about CI-ready pipelines and automated testing as the enabler of speed, not the enemy." },
+    { q: "What do you know about our industry and why do you want to work in fintech?", a: "Reference your dissertation — Pareto-optimal analysis (accuracy vs latency vs memory) is directly analogous to fintech batch processing trade-offs. Show you understand the domain, not just the technology." },
+    { q: "Walk me through how you'd design an API for a payment processing system.", a: "Discuss RESTful design, authentication, idempotency (critical for payments), error handling, and rate limiting. Mention your experience building ML model-serving APIs and how similar principles apply." },
+    { q: "How do you handle disagreements with product or technical decisions?", a: "Use an example from your Agile collaboration at Takke — working across engineering, product, and stakeholder teams. Emphasise data-driven reasoning and willingness to commit once a decision is made." },
+    { q: "What's your experience with Python in production environments?", a: "Very strong answer here — 3+ years, ML pipelines, TensorFlow, Scikit-learn, PyTest, SQL. Give the pipeline architecture story. Mention >85% test coverage and CI-ready outputs as evidence of production-grade code." },
+    { q: "Where do you see yourself in 3 years?", a: "Lead engineer on data-intensive products, possibly technical lead on an ML-powered fintech system. You're building towards that — MSc AI, production engineering experience, now targeting fintech specifically." },
+    { q: "Do you have any questions for us?", a: "Ask: 'What does the ML or data infrastructure look like today, and what's the biggest engineering challenge the team is trying to solve in the next 6 months?' Shows strategic thinking, not just job-hunting." }
+  ];
+
+  const list = document.getElementById('iq-list');
+  iqs.forEach(function(item, i) {
+    list.innerHTML += '<div class="interview-q" onclick="toggleQ(' + i + ')"><div class="iq-top"><p class="iq-q">' + (i+1) + '. ' + item.q + '</p><span class="iq-toggle" id="iqt'+i+'">+</span></div><div class="iq-a" id="iqa'+i+'"><strong>Suggested answer:</strong> ' + item.a + '</div></div>';
+  });
+
+  function toggleQ(i) {
+    const a = document.getElementById('iqa' + i);
+    const t = document.getElementById('iqt' + i);
+    a.classList.toggle('show');
+    t.classList.toggle('open');
+  }
+
+  function switchTab(i) {
+    document.querySelectorAll('.tab').forEach(function(t, idx) { t.classList.toggle('active', idx === i); });
+    document.querySelectorAll('.tab-content').forEach(function(c, idx) { c.classList.toggle('active', idx === i); });
+  }
+</script>
+</body>
+</html>

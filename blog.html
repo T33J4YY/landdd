@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landd — Blog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #0e0e0c; --paper: #f5f2eb; --cream: #ede9df; --accent: #1a472a; --gold: #c9963a; --muted: #7a7a6e; --border: rgba(14,14,12,0.12); }
+  body { font-family: 'Outfit', sans-serif; background: var(--paper); color: var(--ink); }
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 1.5rem 4rem; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(245,242,235,0.92); backdrop-filter: blur(12px); z-index: 100; }
+  .nav-logo { font-family: 'Fraunces', serif; font-size: 1.6rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; align-items: center; gap: 2rem; list-style: none; }
+  .nav-links a { font-size: 0.875rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+  .nav-cta { background: var(--ink) !important; color: var(--paper) !important; padding: 0.6rem 1.4rem !important; border-radius: 100px !important; font-weight: 500 !important; }
+  .hero { max-width: 1100px; margin: 0 auto; padding: 4rem 4rem 3rem; }
+  .hero-tag { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; }
+  h1 { font-family: 'Fraunces', serif; font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 1rem; }
+  h1 em { font-style: italic; font-weight: 300; color: var(--muted); }
+  .hero-sub { font-size: 1rem; color: var(--muted); max-width: 500px; line-height: 1.7; font-weight: 300; }
+  .featured { max-width: 1100px; margin: 0 auto; padding: 0 4rem 4rem; }
+  .featured-card { background: var(--ink); border-radius: 20px; padding: 2.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; margin-bottom: 3rem; cursor: pointer; transition: transform 0.2s; text-decoration: none; }
+  .featured-card:hover { transform: translateY(-3px); }
+  .fc-tag { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: #7ed4a0; margin-bottom: 1rem; }
+  .fc-title { font-family: 'Fraunces', serif; font-size: 1.75rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: var(--paper); margin-bottom: 1rem; }
+  .fc-title em { font-style: italic; font-weight: 300; }
+  .fc-desc { font-size: 0.9rem; color: rgba(245,242,235,0.55); line-height: 1.7; font-weight: 300; margin-bottom: 1.5rem; }
+  .fc-meta { display: flex; align-items: center; gap: 12px; }
+  .fc-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-size: 0.8rem; font-weight: 700; color: #7ed4a0; }
+  .fc-author { font-size: 0.825rem; color: rgba(245,242,235,0.6); }
+  .fc-date { font-size: 0.775rem; color: rgba(245,242,235,0.35); }
+  .fc-image { background: rgba(26,71,42,0.4); border-radius: 12px; padding: 2rem; display: flex; flex-direction: column; gap: 10px; }
+  .fc-img-line { height: 8px; border-radius: 4px; background: rgba(126,212,160,0.25); }
+  .fc-img-line.h { background: rgba(126,212,160,0.6); }
+  .section-title { font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 1.5rem; }
+  .posts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 4rem; }
+  .post-card { background: var(--cream); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s; text-decoration: none; display: block; }
+  .post-card:hover { transform: translateY(-3px); border-color: rgba(26,71,42,0.3); }
+  .post-img { height: 140px; display: flex; flex-direction: column; justify-content: center; padding: 1.5rem; gap: 8px; }
+  .post-img-line { height: 6px; border-radius: 3px; }
+  .post-body { padding: 1.25rem; }
+  .post-tag { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.6rem; }
+  .post-title { font-family: 'Fraunces', serif; font-size: 1.05rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.5rem; letter-spacing: -0.01em; color: var(--ink); }
+  .post-desc { font-size: 0.825rem; color: var(--muted); line-height: 1.6; font-weight: 300; margin-bottom: 1rem; }
+  .post-meta { display: flex; align-items: center; justify-content: space-between; }
+  .post-author { font-size: 0.75rem; color: var(--muted); }
+  .post-read { font-size: 0.75rem; color: var(--accent); font-family: 'DM Mono', monospace; }
+  .newsletter { background: var(--cream); border: 1px solid var(--border); border-radius: 20px; padding: 3rem; text-align: center; max-width: 1100px; margin: 0 auto 4rem; }
+  .nl-title { font-family: 'Fraunces', serif; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.75rem; }
+  .nl-title em { font-style: italic; font-weight: 300; color: var(--accent); }
+  .nl-sub { font-size: 0.95rem; color: var(--muted); font-weight: 300; margin-bottom: 1.5rem; }
+  .nl-row { display: flex; gap: 10px; max-width: 440px; margin: 0 auto; }
+  .nl-input { flex: 1; padding: 0.875rem 1rem; border: 1px solid var(--border); border-radius: 100px; font-size: 0.9rem; background: var(--paper); color: var(--ink); font-family: 'Outfit', sans-serif; outline: none; }
+  .nl-input:focus { border-color: var(--accent); }
+  .nl-btn { padding: 0.875rem 1.5rem; background: var(--ink); color: var(--paper); border: none; border-radius: 100px; font-size: 0.875rem; font-weight: 500; cursor: pointer; font-family: 'Outfit', sans-serif; white-space: nowrap; transition: background 0.2s; }
+  .nl-btn:hover { background: var(--accent); }
+  .nl-note { font-size: 0.775rem; color: var(--muted); margin-top: 0.75rem; }
+  footer { border-top: 1px solid var(--border); padding: 2.5rem 4rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .footer-logo { font-family: 'Fraunces', serif; font-size: 1.2rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .footer-logo span { color: var(--accent); }
+  .footer-links { display: flex; gap: 2rem; list-style: none; }
+  .footer-links a { font-size: 0.825rem; color: var(--muted); text-decoration: none; }
+  .footer-links a:hover { color: var(--ink); }
+  .footer-copy { font-size: 0.775rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">Land<span>d</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html#how">How it works</a></li>
+    <li><a href="index.html#features">Features</a></li>
+    <li><a href="blog.html" class="active">Blog</a></li>
+    <li><a href="index.html#pricing">Pricing</a></li>
+    <li><a href="index.html#pricing" class="nav-cta">Get started — £29</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <p class="hero-tag">Landd Blog</p>
+  <h1>Guides, stories & tips<br>for <em>immigrant developers</em></h1>
+  <p class="hero-sub">Real advice for navigating the UK job market — from someone who's been through it.</p>
+</div>
+
+<div class="featured">
+  <a href="#" class="featured-card">
+    <div>
+      <p class="fc-tag">Featured · Career advice</p>
+      <h2 class="fc-title">The UK CV rules nobody<br>tells <em>immigrant developers</em></h2>
+      <p class="fc-desc">After applying to 40 jobs with zero callbacks, I discovered the UK hiring system works completely differently to everywhere else. Here's everything I learned the hard way.</p>
+      <div class="fc-meta">
+        <div class="fc-avatar">TO</div>
+        <div>
+          <p class="fc-author">Tochukwu Ozurumba · Founder</p>
+          <p class="fc-date">10 March 2026 · 8 min read</p>
+        </div>
+      </div>
+    </div>
+    <div class="fc-image">
+      <div class="fc-img-line h" style="width:80%"></div>
+      <div class="fc-img-line" style="width:100%"></div>
+      <div class="fc-img-line h" style="width:60%"></div>
+      <div class="fc-img-line" style="width:90%"></div>
+      <div class="fc-img-line h" style="width:75%"></div>
+      <div class="fc-img-line" style="width:85%"></div>
+      <div class="fc-img-line h" style="width:50%"></div>
+    </div>
+  </a>
+
+  <p class="section-title">Latest articles</p>
+  <div class="posts-grid">
+
+    <a href="#" class="post-card">
+      <div class="post-img" style="background:#0e0e0c;">
+        <div class="post-img-line" style="width:80%; background:rgba(126,212,160,0.5);"></div>
+        <div class="post-img-line" style="width:100%; background:rgba(126,212,160,0.2);"></div>
+        <div class="post-img-line" style="width:65%; background:rgba(126,212,160,0.4);"></div>
+        <div class="post-img-line" style="width:90%; background:rgba(126,212,160,0.15);"></div>
+      </div>
+      <div class="post-body">
+        <p class="post-tag">Interviews</p>
+        <p class="post-title">How to answer "Tell me about yourself" in a UK tech interview</p>
+        <p class="post-desc">The structure that works, the structure that doesn't, and why your answer needs to sound different to British hiring managers.</p>
+        <div class="post-meta"><span class="post-author">Tochukwu · 12 Mar</span><span class="post-read">5 min →</span></div>
+      </div>
+    </a>
+
+    <a href="#" class="post-card">
+      <div class="post-img" style="background:#1a472a;">
+        <div class="post-img-line" style="width:70%; background:rgba(255,255,255,0.3);"></div>
+        <div class="post-img-line" style="width:100%; background:rgba(255,255,255,0.15);"></div>
+        <div class="post-img-line" style="width:55%; background:rgba(255,255,255,0.25);"></div>
+        <div class="post-img-line" style="width:85%; background:rgba(255,255,255,0.1);"></div>
+      </div>
+      <div class="post-body">
+        <p class="post-tag">Visa & work rights</p>
+        <p class="post-title">What to write about your visa status on a UK CV</p>
+        <p class="post-desc">When to mention it, when not to, and the exact phrasing that signals confidence rather than uncertainty to employers.</p>
+        <div class="post-meta"><span class="post-author">Tochukwu · 8 Mar</span><span class="post-read">4 min →</span></div>
+      </div>
+    </a>
+
+    <a href="#" class="post-card">
+      <div class="post-img" style="background:#c9963a;">
+        <div class="post-img-line" style="width:90%; background:rgba(255,255,255,0.35);"></div>
+        <div class="post-img-line" style="width:60%; background:rgba(255,255,255,0.2);"></div>
+        <div class="post-img-line" style="width:100%; background:rgba(255,255,255,0.25);"></div>
+        <div class="post-img-line" style="width:75%; background:rgba(255,255,255,0.15);"></div>
+      </div>
+      <div class="post-body">
+        <p class="post-tag">ATS & applications</p>
+        <p class="post-title">Why your CV fails ATS before a human ever reads it</p>
+        <p class="post-desc">Most immigrant developers don't know their CV is being rejected automatically. Here's exactly what breaks ATS parsing and how to fix it.</p>
+        <div class="post-meta"><span class="post-author">Tochukwu · 3 Mar</span><span class="post-read">6 min →</span></div>
+      </div>
+    </a>
+
+    <a href="#" class="post-card">
+      <div class="post-img" style="background:#2d2d2b;">
+        <div class="post-img-line" style="width:65%; background:rgba(201,150,58,0.5);"></div>
+        <div class="post-img-line" style="width:95%; background:rgba(201,150,58,0.2);"></div>
+        <div class="post-img-line" style="width:80%; background:rgba(201,150,58,0.35);"></div>
+        <div class="post-img-line" style="width:50%; background:rgba(201,150,58,0.15);"></div>
+      </div>
+      <div class="post-body">
+        <p class="post-tag">LinkedIn</p>
+        <p class="post-title">The LinkedIn profile that gets Nigerian developers hired in the UK</p>
+        <p class="post-desc">What to write in your headline, about section, and experience — and the one thing most immigrant developers forget that costs them recruiter messages.</p>
+        <div class="post-meta"><span class="post-author">Tochukwu · 27 Feb</span><span class="post-read">7 min →</span></div>
+      </div>
+    </a>
+
+    <a href="#" class="post-card">
+      <div class="post-img" style="background:#1a3a2a;">
+        <div class="post-img-line" style="width:100%; background:rgba(126,212,160,0.3);"></div>
+        <div class="post-img-line" style="width:70%; background:rgba(126,212,160,0.5);"></div>
+        <div class="post-img-line" style="width:85%; background:rgba(126,212,160,0.2);"></div>
+        <div class="post-img-line" style="width:55%; background:rgba(126,212,160,0.4);"></div>
+      </div>
+      <div class="post-body">
+        <p class="post-tag">Salary</p>
+        <p class="post-title">What UK tech salaries actually look like in 2026 — by role and city</p>
+        <p class="post-desc">Real numbers from real job postings. What to expect as an immigrant developer at junior, mid, and senior level across London, Manchester, and remote roles.</p>
+        <div class="post-meta"><span class="post-author">Tochukwu · 20 Feb</span><span class="post-read">5 min →</span></div>
+      </div>
+    </a>
+
+    <a href="#" class="post-card">
+      <div class="post-img" style="background:#ede9df; border-bottom: 1px solid rgba(14,14,12,0.08);">
+        <div class="post-img-line" style="width:80%; background:rgba(26,71,42,0.2);"></div>
+        <div class="post-img-line" style="width:55%; background:rgba(26,71,42,0.35);"></div>
+        <div class="post-img-line" style="width:95%; background:rgba(26,71,42,0.15);"></div>
+        <div class="post-img-line" style="width:70%; background:rgba(26,71,42,0.25);"></div>
+      </div>
+      <div class="post-body">
+        <p class="post-tag">Story</p>
+        <p class="post-title">From Abuja to a Manchester tech job — one developer's story</p>
+        <p class="post-desc">How Chisom went from 0 responses to a senior ML Engineer role in 3 weeks. The exact steps, the exact tools, and the exact moment everything changed.</p>
+        <div class="post-meta"><span class="post-author">Guest · 15 Feb</span><span class="post-read">9 min →</span></div>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="newsletter">
+    <h2 class="nl-title">One email, <em>every week</em></h2>
+    <p class="nl-sub">Practical advice for immigrant developers navigating the UK job market. No fluff, no spam.</p>
+    <div class="nl-row">
+      <input class="nl-input" type="email" placeholder="your@email.com">
+      <button class="nl-btn">Subscribe →</button>
+    </div>
+    <p class="nl-note">Join 800+ immigrant developers · Unsubscribe anytime</p>
+  </div>
+</div>
+
+<footer>
+  <a href="index.html" class="footer-logo">Land<span>d</span></a>
+  <ul class="footer-links">
+    <li><a href="index.html#how">How it works</a></li>
+    <li><a href="index.html#features">Features</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="index.html#pricing">Pricing</a></li>
+    <li><a href="mailto:hello@landd.co">Contact</a></li>
+  </ul>
+  <p class="footer-copy">© 2026 Landd. Built in Manchester 🇬🇧</p>
+</footer>
+</body>
+</html>

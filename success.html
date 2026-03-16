@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landd — Welcome aboard!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #0e0e0c; --paper: #f5f2eb; --cream: #ede9df; --accent: #1a472a; --gold: #c9963a; --muted: #7a7a6e; --border: rgba(14,14,12,0.12); }
+  body { font-family: 'Outfit', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .c-piece { position: absolute; width: 8px; height: 8px; border-radius: 2px; animation: fall linear forwards; }
+  @keyframes fall { from { transform: translateY(-20px) rotate(0deg); opacity: 1; } to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+  .main { position: relative; z-index: 1; width: 100%; max-width: 520px; text-align: center; }
+  .success-circle { width: 80px; height: 80px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .logo { font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 700; color: var(--ink); text-decoration: none; margin-bottom: 3rem; display: block; }
+  .logo span { color: var(--accent); }
+  h1 { font-family: 'Fraunces', serif; font-size: 2.25rem; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 0.75rem; line-height: 1.1; }
+  h1 em { font-style: italic; font-weight: 300; color: var(--accent); }
+  .sub { font-size: 1rem; color: var(--muted); line-height: 1.7; font-weight: 300; margin-bottom: 2.5rem; }
+  .sub strong { color: var(--ink); font-weight: 500; }
+  .receipt { background: var(--cream); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; text-align: left; }
+  .receipt-row { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+  .receipt-row:last-child { border-bottom: none; font-weight: 500; }
+  .receipt-label { color: var(--muted); font-weight: 300; }
+  .receipt-val { font-weight: 400; }
+  .receipt-val.green { color: var(--accent); font-weight: 500; }
+  .steps-box { background: var(--ink); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; text-align: left; }
+  .steps-title { font-size: 0.75rem; font-family: 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(245,242,235,0.4); margin-bottom: 1rem; }
+  .next-step { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+  .next-step:last-child { margin-bottom: 0; }
+  .ns-num { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--paper); font-size: 0.75rem; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .ns-text { font-size: 0.875rem; color: rgba(245,242,235,0.75); line-height: 1.5; font-weight: 300; }
+  .ns-text strong { color: var(--paper); font-weight: 500; }
+  .btn-start { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--paper); padding: 1rem 2.5rem; border-radius: 100px; font-size: 1rem; font-weight: 500; text-decoration: none; transition: all 0.2s; font-family: 'Outfit', sans-serif; margin-bottom: 1rem; }
+  .btn-start:hover { background: #2d7a47; transform: translateY(-2px); }
+  .guarantee { font-size: 0.8rem; color: var(--muted); }
+  .guarantee a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="confetti" id="confetti"></div>
+
+<div class="main">
+  <a href="index.html" class="logo">Land<span>d</span></a>
+
+  <div class="success-circle">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><polyline points="6,16 13,23 26,10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <h1>You're in.<br>Time to <em>land it.</em></h1>
+  <p class="sub">Payment confirmed. Your <strong>Full Job Search plan</strong> is active. Upload your first CV and we'll have it rewritten in under 5 minutes.</p>
+
+  <div class="receipt">
+    <div class="receipt-row"><span class="receipt-label">Plan</span><span class="receipt-val">Full job search</span></div>
+    <div class="receipt-row"><span class="receipt-label">Payment</span><span class="receipt-val">£29.00 · one-time</span></div>
+    <div class="receipt-row"><span class="receipt-label">CV rewrites</span><span class="receipt-val">Unlimited</span></div>
+    <div class="receipt-row"><span class="receipt-label">Cover letters</span><span class="receipt-val">Unlimited</span></div>
+    <div class="receipt-row"><span class="receipt-label">Interview prep</span><span class="receipt-val">Unlimited</span></div>
+    <div class="receipt-row"><span class="receipt-label">Receipt sent to</span><span class="receipt-val">tochzurumba@gmail.com</span></div>
+    <div class="receipt-row"><span class="receipt-label">Status</span><span class="receipt-val green">✓ Active</span></div>
+  </div>
+
+  <div class="steps-box">
+    <p class="steps-title">Your next 3 steps</p>
+    <div class="next-step">
+      <div class="ns-num">1</div>
+      <p class="ns-text"><strong>Upload your CV right now.</strong> Takes 30 seconds. Landd will have your rewritten version ready in under 5 minutes.</p>
+    </div>
+    <div class="next-step">
+      <div class="ns-num">2</div>
+      <p class="ns-text"><strong>Apply to 3 roles this week.</strong> Use your Landd CV for each one — tailored per job description. Consistency compounds.</p>
+    </div>
+    <div class="next-step">
+      <div class="ns-num">3</div>
+      <p class="ns-text"><strong>Share Landd with one friend</strong> who's also job hunting. Every referral gets you and your friend a free bonus CV rewrite.</p>
+    </div>
+  </div>
+
+  <a href="upload.html" class="btn-start">
+    Rewrite my first CV →
+  </a>
+  <br>
+  <p class="guarantee">🔒 7-day money-back guarantee · Questions? <a href="mailto:hello@landd.co">hello@landd.co</a></p>
+</div>
+
+<script>
+  const colours = ['#1a472a','#2d7a47','#c9963a','#7ed4a0','#f5f2eb','#0e0e0c'];
+  const container = document.getElementById('confetti');
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'c-piece';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.background = colours[Math.floor(Math.random() * colours.length)];
+    p.style.animationDuration = (2 + Math.random() * 3) + 's';
+    p.style.animationDelay = (Math.random() * 2) + 's';
+    p.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+    if (Math.random() > 0.5) { p.style.borderRadius = '50%'; }
+    container.appendChild(p);
+  }
+</script>
+</body>
+</html>
